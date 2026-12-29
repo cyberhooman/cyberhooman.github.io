@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aidyl Fadly, security research</title>
+<meta name="description" content="Aidyl Fadly finds access-control and privilege bugs in web apps, APIs and desktop apps, and proves each one before reporting. White hat, bug bounty.">
+<style>
+:root { --bg: #fbfaf7; --fg: #1b1b1a; --muted: #6a6862; --line: #e4e1d9; --card: #ffffff; --accent: #0f6b4f; --code: #f1efe9; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141413; --fg: #ecebe6; --muted: #a09e97; --line: #2c2b28; --card: #1c1c1a; --accent: #5cc7a0; --code: #232320; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.02em; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 56px 0 16px; font-weight: 600; }
+h3 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+.lede { font-size: 20px; color: var(--fg); margin: 0 0 16px; }
+.meta { color: var(--muted); font-size: 15px; }
+.links a { margin-right: 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 16px; }
+.card p:last-child { margin-bottom: 0; }
+.kick { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin: 0 0 4px; font-weight: 600; }
+ul.plain { padding-left: 20px; margin: 0 0 14px; }
+ul.plain li { margin-bottom: 8px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 22px 0 8px; }
+.stat { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.stat b { display: block; font-size: 24px; letter-spacing: -0.02em; }
+.stat span { font-size: 13px; color: var(--muted); }
+.note { font-size: 15px; color: var(--muted); margin-top: 10px; }
+footer { margin-top: 64px; color: var(--muted); font-size: 14px; }
+@media (max-width: 520px) { body { font-size: 16px; } h1 { font-size: 28px; } .card { padding: 18px; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Aidyl Fadly</h1>
+  <p class="lede">I find access-control and privilege bugs, and I prove each one before I report it.</p>
+  <p class="meta">White hat security researcher. Web apps, APIs and Windows desktop apps. Kota Tangerang, Indonesia.</p>
+  <p class="links"><a href="https://hackerone.com/ransomwhere">HackerOne</a><a href="https://github.com/cyberhooman">GitHub</a><a href="mailto:aaidilfadly12@gmail.com">Email</a></p>
+</header>
+
+<p>I report security bugs to companies through their bounty programs. Most of my work is on logins and permissions, the quiet question of what a normal user can reach that only an admin should. I run AI agents to read code and bring me leads, then I prove every finding by hand before it counts.</p>
+
+<p>I keep the details of each report private until the fix is live. The page below is about how I work, not about any one company.</p>
+
+<h2>How I keep the work honest</h2>
+
+<p>Hunting at volume goes wrong in boring ways. You retest a program you already closed. You send a report that reads like a machine wrote it. You quote a result you never actually saved. So I built a small set of tools that make those mistakes hard to make.</p>
+
+<div class="card">
+  <p class="kick">One list of everything</p>
+  <h3>A check before I touch any target</h3>
+  <p>Every program I have ever looked at lives in one file with its state: tested, sent, paid, duplicate, skipped. Before I open a new target I search that file in a second. I never test the same thing twice, and I never forget that I already closed something. It also tells me which deadlines are due.</p>
+</div>
+
+<div class="card">
+  <p class="kick">A gate on every report</p>
+  <h3>Nothing goes out until it passes</h3>
+  <p>Each report runs through a checker first. It blocks writing that sounds like a machine, catches any private data that slipped into the text, and checks that every result I quote is really in a saved log. It also needs a one page sheet per report: the main claim and the test that shows it, what the victim loses, who judges the bug, and the project's most likely reason to reject it with the test that answers that reason.</p>
+</div>
+
+<div class="card">
+  <p class="kick">Testing inside the lines</p>
+  <h3>A proxy that enforces the scope</h3>
+  <p>All my test traffic goes through a proxy on my own machine. It only lets requests reach the exact hosts and paths in the agreed scope. It holds the rate to a few requests a second, adds the research header the program asks for, logs every call, and stops dead the moment I drop a stop file. The rules of engagement are enforced by the tool, not by my memory.</p>
+</div>
+
+<div class="card">
+  <p class="kick">Two tests, always</p>
+  <h3>Does it work, and does it still matter</h3>
+  <p>Before I ask to send anything, I run two tests and save the logs. First, does the bug actually work. Second, does it still matter after I write the project's strongest reason to say no and test that too. If the main claim will not prove, it does not go out. This started after a report came back invalid, and it has saved me from sending more.</p>
+</div>
+
+<h2>What I look for</h2>
+<ul class="plain">
+  <li>A normal user doing something only an admin should be able to do.</li>
+  <li>A standard Windows user becoming SYSTEM through a background service that runs with full rights.</li>
+  <li>Reading or changing another account's data on a shared platform.</li>
+  <li>A login or a key that still works after it should have stopped.</li>
+  <li>Smart contract logic that freezes a user's funds or pays a reward it should not.</li>
+</ul>
+
+<h2>Where I stand</h2>
+<div class="stats">
+  <div class="stat"><b>2</b><span>reports paid and fixed</span></div>
+  <div class="stat"><b>6</b><span>platforms, plus direct to companies</span></div>
+  <div class="stat"><b>Dec 2026</b><span>reporting since</span></div>
+</div>
+<p class="note">Both paid bugs are fixed and live. A good number of my other reports were real bugs that another researcher had filed a few days earlier. That is the normal cost of public code, and it is why I check how old a piece of code is before I dig in, and why the list above exists.</p>
+<p class="meta">Programs on Bugcrowd, HackerOne, HackenProof, YesWeHack, Immunefi and Cantina, and companies that run their own programs by email.</p>
+
+<h2>How I write a report</h2>
+<p>One bug per report. Short. Steps anyone on the team can follow. A proof I ran myself, with the control test next to it. I say plainly when the risk is small. I do not post or talk about a bug until the company has fixed it and said I may.</p>
+
+<footer>
+  <p><a href="https://hackerone.com/ransomwhere">hackerone.com/ransomwhere</a> · <a href="https://github.com/cyberhooman">github.com/cyberhooman</a></p>
+  <p>Kota Tangerang, Indonesia. Open to remote security work.</p>
+</footer>
+
+</main>
+</body>
+</html>
